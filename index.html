@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Aprendizaje: Excel + IA</title>
+    <style>
+        /* ==========================================================================
+           1. ESTILOS DE DISEÑO Y VARIABLES (Excel Theme & Premium UI)
+           ========================================================================== */
+        :root {
+            --excel-green-dark: #107c41;
+            --excel-green-primary: #217346;
+            --excel-green-light: #e1f2e9;
+            --excel-bg-gray: #f3f2f1;
+            --excel-border: #d1d1d1;
+            --text-dark: #201f1e;
+            --text-muted: #605e5c;
+            --white: #ffffff;
+            --accent-blue: #0078d4;
+            --accent-blue-light: #eff6fc;
+            --gold: #ffb900;
+            --danger: #a80000;
+            --success: #107c41;
+            
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* ==========================================================================
+           2. RESET Y ESTRUCTURA GENERAL
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--excel-bg-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Barra Lateral de Navegación */
+        .sidebar {
+            width: 300px;
+            background-color: var(--white);
+            border-right: 1px solid var(--excel-border);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform var(--transition-normal);
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--excel-green-dark), var(--excel-green-primary));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .user-stats {
+            padding: 1.25rem 1.5rem;
+            background-color: var(--excel-green-light);
+            border-bottom: 1px solid var(--excel-border);
+        }
+
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-progress-bg {
+            background-color: rgba(0,0,0,0.1);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .stat-progress-fill {
+            background-color: var(--excel-green-primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .xp-display {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--excel-green-dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 1rem 0;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: 0.9rem 1.5rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-left: 4px solid transparent;
+            transition: all var(--transition-fast);
+            min-height: 44px; /* Touch target */
+        }
+
+        .nav-item a:hover {
+            background-color: var(--excel-bg-gray);
+            color: var(--excel-green-primary);
+        }
+
+        .nav-item a.active {
+            background-color: var(--excel-green-light);
+            color: var(--excel-green-dark);
+            border-left-color: var(--excel-green-primary);
+            font-weight: 600;
+        }
+
+        .nav-item span {
+            margin-right: 12px;
+            font-size: 1.25rem;
+        }
+
+        /* Contenedor Principal de Contenido */
+        .main-content {
+            margin-left: 300px;
+            flex-grow: 1;
+            padding: 2rem;
+            width: calc(100% - 300px);
+            min-height: 100vh;
+            transition: margin-left var(--transition-normal), width var(--transition-normal);
+        }
+
+        /* Barra de Progreso Superior */
+        .top-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 300px;
+            right: 0;
+            height: 5px;
+            background-color: var(--excel-border);
+            z-index: 1000;
+            transition: left var(--transition-normal);
+        }
+
+        .top-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--excel-green-primary), var(--accent-blue));
+            transition: width 0.3s ease;
+        }
+
+        /* Secciones del Curso */
+        section {
+            background-color: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            border: 1px solid var(--excel-border);
+            display: none; /* Se maneja por SPA tabs */
+        }
+
+        section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           3. ESTILOS DE ELEMENTOS INTERACTIVOS (Prompts, Cards, Botones)
+           ========================================================================== */
+        
+        /* Botonera de navegación inferior */
+        .section-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--excel-border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-nav {
+            padding: 0.75rem 1.75rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            font-size: 0.95rem;
+            min-height: 44px; /* Touch target */
+        }
+
+        .btn-next {
+            background-color: var(--excel-green-primary);
+            color: var(--white);
+        }
+
+        .btn-next:hover {
+            background-color: var(--excel-green-dark);
+            transform: translateX(3px);
+        }
+
+        .btn-prev {
+            background-color: var(--excel-bg-gray);
+            color: var(--text-dark);
+            border: 1px solid var(--excel-border);
+        }
+
+        .btn-prev:hover {
+            background-color: var(--excel-border);
+            transform: translateX(-3px);
+        }
+
+        /* Cajas de Prompts con IA */
+        .prompt-container {
+            background: linear-gradient(135deg, #fafafa 0%, #f4fdf8 100%);
+            border: 2px dashed var(--excel-green-primary);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .prompt-badge {
+            background-color: var(--excel-green-primary);
+            color: var(--white);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .prompt-text-box {
+            background-color: var(--white);
+            border: 1px solid var(--excel-border);
+            padding: 1.5rem;
+            border-radius: var(--radius-sm);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            margin-bottom: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+            color: #201f1e;
+        }
+
+        .prompt-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-copy {
+            background-color: var(--white);
+            border: 1px solid var(--excel-green-primary);
+            color: var(--excel-green-primary);
+            padding: 0.5rem 1.25rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all var(--transition-fast);
+            min-height: 44px;
+        }
+
+        .btn-copy:hover {
+            background-color: var(--excel-green-primary);
+            color: var(--white);
+        }
+
+        .copied-success {
+            color: var(--success);
+            font-weight: 600;
+            font-size: 0.85rem;
+            align-self: center;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Contenedores de Ejemplo de Resultados */
+        .result-preview {
+            background-color: var(--excel-bg-gray);
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .result-preview h4 {
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--excel-border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Grid de Tarjetas Adaptativas */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border-top: 4px solid var(--excel-green-primary);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* Ruta de Aprendizaje Visual */
+        .learning-path {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background-color: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--excel-border);
+            overflow-x: auto;
+            gap: 1rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .path-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            min-width: 110px;
+        }
+
+        .node-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--excel-bg-gray);
+            border: 3px solid var(--excel-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-muted);
+            transition: all var(--transition-normal);
+        }
+
+        .path-node.completed .node-circle {
+            background-color: var(--excel-green-primary);
+            border-color: var(--excel-green-dark);
+            color: var(--white);
+        }
+
+        .path-node.active .node-circle {
+            background-color: var(--accent-blue-light);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(0, 120, 212, 0.2);
+        }
+
+        .node-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 8px;
+            max-width: 120px;
+        }
+
+        /* ==========================================================================
+           4. SIMULACIONES INTERACTIVAS (Excel Grid Simulator)
+           ========================================================================== */
+        .excel-simulator {
+            border: 2px solid var(--excel-border);
+            border-radius: var(--radius-sm);
+            background-color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 13px;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* Simulador Excel Toolbar */
+        .sim-top-bar {
+            background-color: var(--excel-green-dark);
+            color: var(--white);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .sim-tabs-ribbon {
+            background-color: var(--excel-bg-gray);
+            border-bottom: 1px solid var(--excel-border);
+            display: flex;
+            padding-left: 10px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .sim-tab {
+            padding: 8px 16px;
+            border-right: 1px solid var(--excel-border);
+            cursor: pointer;
+            background-color: var(--excel-bg-gray);
+            font-weight: 600;
+            white-space: nowrap;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sim-tab.active {
+            background-color: var(--white);
+            border-bottom: 2px solid var(--excel-green-primary);
+        }
+
+        .sim-quick-tools {
+            background-color: var(--excel-bg-gray);
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--excel-border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .sim-tool-btn {
+            padding: 6px 12px;
+            background-color: var(--white);
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            min-height: 36px;
+        }
+
+        .sim-tool-btn:hover {
+            background-color: #f3f2f1;
+        }
+
+        /* Simulador Excel formula bar */
+        .sim-formula-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--white);
+            border-bottom: 1px solid var(--excel-border);
+            padding: 6px 8px;
+        }
+
+        .sim-cell-address {
+            width: 50px;
+            text-align: center;
+            border-right: 1px solid var(--excel-border);
+            font-weight: 600;
+            color: var(--text-muted);
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sim-formula-icon {
+            font-style: italic;
+            font-weight: bold;
+            color: var(--excel-green-dark);
+            padding: 0 8px;
+        }
+
+        .sim-formula-input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            font-family: monospace;
+            font-size: 13px;
+            height: 100%;
+        }
+
+        /* Simulador Excel Grid */
+        .sim-grid-viewport {
+            max-height: 400px;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 40px repeat(10, minmax(110px, 1fr));
+            background-color: var(--excel-border);
+            gap: 1px;
+        }
+
+        .sim-header {
+            background-color: var(--excel-bg-gray);
+            text-align: center;
+            font-weight: 600;
+            padding: 8px 4px;
+            user-select: none;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sim-row-num {
+            background-color: var(--excel-bg-gray);
+            text-align: center;
+            font-weight: 600;
+            padding: 8px 4px;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sim-cell {
+            background-color: var(--white);
+            padding: 8px;
+            min-height: 36px;
+            outline: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background-color var(--transition-fast);
+            display: flex;
+            align-items: center;
+        }
+
+        .sim-cell:focus {
+            background-color: var(--excel-green-light);
+            box-shadow: inset 0 0 0 2px var(--excel-green-primary);
+        }
+
+        /* Highlight classes para juego interactivo */
+        .element-highlight {
+            position: relative;
+            animation: pulse-border 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: inset 0 0 0 2px var(--accent-blue); }
+            100% { box-shadow: inset 0 0 0 4px var(--accent-blue); background-color: var(--accent-blue-light); }
+        }
+
+        /* ==========================================================================
+           5. SIMULADOR CHAT DE INTELIGENCIA ARTIFICIAL
+           ========================================================================== */
+        .ai-layout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .ai-layout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ai-chat-interface {
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-md);
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            height: 450px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .ai-chat-header {
+            background: linear-gradient(135deg, var(--accent-blue), #005a9e);
+            color: var(--white);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-bot-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .ai-chat-body {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background-color: #fcfcfc;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            position: relative;
+            animation: messageFadeIn 0.3s ease;
+        }
+
+        @keyframes messageFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-user {
+            background-color: var(--accent-blue-light);
+            color: var(--accent-blue);
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+            border: 1px solid rgba(0, 120, 212, 0.15);
+        }
+
+        .message-ai {
+            background-color: var(--white);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            border: 1px solid var(--excel-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message-ai code {
+            font-family: monospace;
+            background-color: var(--excel-bg-gray);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: block;
+            overflow-x: auto;
+            white-space: pre;
+            margin-top: 10px;
+        }
+
+        .ai-chat-input-area {
+            border-top: 1px solid var(--excel-border);
+            padding: 1rem;
+            display: flex;
+            gap: 12px;
+            background-color: var(--white);
+        }
+
+        .ai-textarea {
+            flex-grow: 1;
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            resize: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color var(--transition-fast);
+            min-height: 44px;
+        }
+
+        .ai-textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-send-ai {
+            background-color: var(--accent-blue);
+            color: var(--white);
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background var(--transition-fast);
+            min-height: 44px;
+        }
+
+        .btn-send-ai:hover {
+            background-color: #005a9e;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background-color: var(--excel-bg-gray);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        /* ==========================================================================
+           6. JUEGOS Y EVALUACIONES INTERACTIVAS
+           ========================================================================== */
+        
+        /* Cuestionarios y Tablas */
+        .interactive-quiz {
+            background-color: var(--white);
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .quiz-question-box {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: var(--excel-green-dark);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 12px 15px;
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-sm);
+            background-color: var(--white);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px; /* Touch target accessibility */
+        }
+
+        .quiz-option:hover {
+            background-color: var(--excel-bg-gray);
+            border-color: var(--excel-green-primary);
+        }
+
+        .quiz-option.correct {
+            background-color: var(--excel-green-light) !important;
+            border-color: var(--excel-green-dark) !important;
+            color: var(--excel-green-dark) !important;
+            font-weight: 600;
+        }
+
+        .quiz-option.incorrect {
+            background-color: #fde7e9 !important;
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+        }
+
+        /* Tablas Responsivas Wrapper */
+        .responsive-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 1rem 0;
+            border: 1px solid var(--excel-border);
+            border-radius: var(--radius-sm);
+        }
+
+        .table-toolbar {
+            background-color: var(--excel-bg-gray);
+            padding: 8px 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid var(--excel-border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-toolbar button {
+            min-height: 36px;
+            padding: 6px 12px;
+            white-space: nowrap;
+        }
+
+        .interactive-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            min-width: 600px; /* Evita compresión extrema de columnas */
+        }
+
+        .interactive-table th, .interactive-table td {
+            border: 1px solid var(--excel-border);
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .interactive-table th {
+            background-color: var(--excel-green-primary);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .interactive-table input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 4px;
+        }
+
+        .interactive-table input:focus {
+            background-color: var(--excel-green-light);
+        }
+
+        /* Examen de 10 preguntas */
+        .exam-progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .exam-dot {
+            flex-grow: 1;
+            height: 8px;
+            background-color: var(--excel-border);
+            border-radius: 4px;
+            min-width: 15px;
+        }
+
+        .exam-dot.active {
+            background-color: var(--accent-blue);
+        }
+
+        .exam-dot.correct {
+            background-color: var(--success);
+        }
+
+        .exam-dot.wrong {
+            background-color: var(--danger);
+        }
+
+        /* ==========================================================================
+           7. MODALES, NOTIFICACIONES Y CERTIFICADO
+           ========================================================================== */
+        
+        /* Modal Global */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background-color: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 550px;
+            padding: 2rem;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Certificado Premium */
+        .certificate-container {
+            border: 15px double var(--excel-green-primary);
+            background-color: #fdfdfd;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            border-radius: var(--radius-md);
+            position: relative;
+            background-image: radial-gradient(var(--excel-green-light) 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin-top: 2rem;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .cert-header {
+            font-family: Georgia, serif;
+            font-size: 1.3rem;
+            color: var(--excel-green-dark);
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .cert-title {
+            font-family: Georgia, serif;
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        .cert-award-to {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+
+        .cert-student-name {
+            font-family: Georgia, serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-bottom: 2px solid var(--excel-green-primary);
+            display: inline-block;
+            padding: 0 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--excel-green-dark);
+            word-break: break-word;
+        }
+
+        .cert-desc {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .cert-signatures {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .signature-block {
+            text-align: center;
+            width: 180px;
+        }
+
+        .sig-line {
+            border-top: 1px solid var(--excel-border);
+            margin-top: 40px;
+            padding-top: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .cert-seal {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 80px;
+            height: 80px;
+            background-color: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7rem;
+            transform: rotate(-15deg);
+            border: 4px dashed var(--white);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            color: var(--white);
+        }
+
+        /* Botón de Menú de Hamburguesa para Celulares */
+        .menu-toggle-btn {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 10000;
+            background-color: var(--excel-green-primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            font-size: 1rem;
+            font-weight: bold;
+            min-height: 44px;
+        }
+
+        /* Clases de Formateo de Texto Dinámicas */
+        .fmt-bold { font-weight: bold !important; }
+        .fmt-center { text-align: center !important; }
+        .fmt-bg-yellow { background-color: #fff9c4 !important; }
+        .fmt-border { border: 2px solid #201f1e !important; }
+
+        /* ==========================================================================
+           8. RESPONSIVE DESIGN & ADAPTACIÓN
+           ========================================================================== */
+        @media (max-width: 992px) {
+            .menu-toggle-btn {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1.25rem;
+                padding-top: 5.5rem;
+            }
+
+            .top-progress-bar {
+                left: 0;
+            }
+
+            section {
+                padding: 1.5rem;
+            }
+
+            .certificate-container {
+                padding: 2rem 1rem;
+                border-width: 8px;
+            }
+
+            .cert-seal {
+                position: static;
+                margin: 2rem auto 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Botón Menú Mobile -->
+    <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()">☰ Menú</button>
+
+    <!-- Barra Lateral -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span style="font-size: 1.75rem;">📊</span>
+            <div>
+                <h2>Excel & IA Academy</h2>
+                <small style="opacity: 0.85;">Clase Interactiva</small>
+            </div>
+        </div>
+
+        <!-- Estadísticas y Gamificación -->
+        <div class="user-stats">
+            <div class="stat-bar-label">
+                <span>Tu Progreso</span>
+                <span id="txtProgreso">0%</span>
+            </div>
+            <div class="stat-progress-bg">
+                <div class="stat-progress-fill" id="barProgreso"></div>
+            </div>
+            <div class="xp-display">
+                <span>🏆 Puntos de Clase:</span>
+                <span id="totalXp">0</span> XP
+            </div>
+        </div>
+
+        <!-- Enlaces a Secciones -->
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="#" onclick="switchTab('bienvenida', event)" class="active" id="nav-bienvenida"><span>👋</span> 1. Bienvenida</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('conceptos', event)" id="nav-conceptos"><span>🤔</span> 2. Conceptos Clave</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('prompt1', event)" id="nav-prompt1"><span>💡</span> 3. Prompt 1: Qué es</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('prompt2', event)" id="nav-prompt2"><span>🖥️</span> 4. Prompt 2: Interfaz</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('prompt3', event)" id="nav-prompt3"><span>📝</span> 5. Prompt 3: Crear Tabla</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('prompt4', event)" id="nav-prompt4"><span>🤖</span> 6. Prompt 4: IA Datos</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('prompt5', event)" id="nav-prompt5"><span>🎨</span> 7. Prompt 5: Formato</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('proyecto', event)" id="nav-proyecto"><span>🛠️</span> 8. Proyecto Integrador</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('examen', event)" id="nav-examen"><span>🎓</span> 9. Evaluación Final</a></li>
+            <li class="nav-item"><a href="#" onclick="switchTab('cierre', event)" id="nav-cierre"><span>🏆</span> 10. Certificación</a></li>
+        </ul>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content flex-grow-1" id="mainContent">
+        <!-- Progreso Superior de Lectura -->
+        <div class="top-progress-bar">
+            <div class="top-progress-fill" id="topProgressFill"></div>
+        </div>
+
+        <!-- ==========================================================================
+             SECCIÓN 1: BIENVENIDA Y BIENVENIDA ANIMADA
+             ========================================================================== -->
+        <section id="bienvenida" class="active">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <span style="font-size: 5rem; display: block; animation: float 3s ease-in-out infinite;">🤖📊</span>
+                <h1 style="font-size: 2.2rem; color: var(--excel-green-dark); margin-top: 1rem; line-height: 1.3;">Introducción a Excel e Inteligencia Artificial</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 1rem auto 0;">
+                    Bienvenido a una experiencia interactiva sin igual. Aquí aprenderás a dominar el entorno líder de hojas de cálculo del mundo apoyándote en el poder de la Inteligencia Artificial.
+                </p>
+            </div>
+
+            <!-- Ruta de Aprendizaje Visual -->
+            <h3 style="border-bottom: 2px solid var(--excel-bg-gray); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">🗺️ Tu Ruta de Aprendizaje para Hoy:</h3>
+            <div class="learning-path">
+                <div class="path-node active" id="node-1">
+                    <div class="node-circle">1</div>
+                    <div class="node-label">Introducción</div>
+                </div>
+                <div class="path-node" id="node-2">
+                    <div class="node-circle">2</div>
+                    <div class="node-label">Interfaz Básica</div>
+                </div>
+                <div class="path-node" id="node-3">
+                    <div class="node-circle">3</div>
+                    <div class="node-label">Primeros Datos</div>
+                </div>
+                <div class="path-node" id="node-4">
+                    <div class="node-circle">4</div>
+                    <div class="node-label">Uso de IA</div>
+                </div>
+                <div class="path-node" id="node-5">
+                    <div class="node-circle">5</div>
+                    <div class="node-label">Presentación</div>
+                </div>
+                <div class="path-node" id="node-6">
+                    <div class="node-circle">🏆</div>
+                    <div class="node-label">Certificado</div>
+                </div>
+            </div>
+
+            <!-- Ficha Técnica -->
+            <div style="background-color: var(--excel-green-light); border-radius: var(--radius-md); padding: 1.5rem; margin: 2rem 0; border: 1px solid rgba(16, 124, 65, 0.2);">
+                <h3 style="color: var(--excel-green-dark); margin-bottom: 0.5rem;">⚙️ Ficha del Estudiante</h3>
+                <p><strong>Duración estimada:</strong> 1 hora y 30 minutos (Sesión Autoguiada y Práctica)</p>
+                <p><strong>Objetivo de Aprendizaje:</strong> Reconocer y navegar fluidamente por el entorno de Microsoft Excel, diseñando tablas profesionales mediante prompts específicos aplicados en Inteligencia Artificial para acelerar flujos de trabajo.</p>
+                <p style="margin-top: 10px;"><em>💡 <strong>Tip de Gamificación:</strong> Copiar prompts, completar minijuegos y responder evaluaciones te dará puntos (XP) que necesitas para desbloquear el Certificado Final.</em></p>
+            </div>
+
+            <!-- Input Nombre para Certificado -->
+            <div style="margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--excel-border); border-radius: var(--radius-md); background-color: #fafafa;">
+                <label for="studentName" style="font-weight: 600; display: block; margin-bottom: 0.5rem; color: var(--excel-green-dark);">✍️ Ingresa tu nombre completo para comenzar:</label>
+                <input type="text" id="studentName" placeholder="Tu Nombre y Apellidos" style="width: 100%; max-width: 400px; padding: 0.75rem; border: 1px solid var(--excel-border); border-radius: var(--radius-sm); font-size: 1rem; outline: none;" oninput="updateName()">
+            </div>
+
+            <div class="section-footer">
+                <div></div>
+                <button class="btn-nav btn-next" onclick="switchTab('conceptos')">Iniciar Clase 🚀</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 2: CONCEPTOS CLAVE
+             ========================================================================== -->
+        <section id="conceptos">
+            <h2>🧠 Conceptos Clave: Excel + Inteligencia Artificial</h2>
+            <p>Antes de escribir código o ingresar fórmulas, es vital entender el contexto. Tradicionalmente, Excel se aprendía memorizando menús complejos. Hoy, gracias a la **Inteligencia Artificial**, nos comunicamos con él mediante lenguaje natural.</p>
+            
+            <div class="grid-cards">
+                <div class="card">
+                    <span class="emoji">📁</span>
+                    <h4>¿Qué es una Hoja de Cálculo?</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Un gran lienzo dividido en cuadrículas que guarda números, textos y cálculos automáticos.</p>
+                </div>
+                <div class="card">
+                    <span class="emoji">🧪</span>
+                    <h4>El Rol de los Prompts</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Instrucciones específicas que le damos a una IA para que realice tareas de Excel por nosotros.</p>
+                </div>
+                <div class="card">
+                    <span class="emoji">🔥</span>
+                    <h4>Productividad 10x</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Unificar el software de cálculo y la IA te ahorra horas de redacción y formateo manual.</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 2.5rem; background-color: var(--accent-blue-light); padding: 1.5rem; border-radius: var(--radius-md); border-left: 5px solid var(--accent-blue);">
+                <h4 style="color: var(--accent-blue);">💡 La Gran Diferencia: Calculadora vs Excel</h4>
+                <p style="font-size: 0.95rem; margin-top: 0.5rem;">Una calculadora te da un resultado inmediato pero estático. Excel crea un **sistema interconectado**: si cambias un dato inicial, toda la hoja de cálculo se actualiza automáticamente.</p>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('bienvenida')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('prompt1')">Entrar a Prompt 1 ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 3: PROMPT 1: ¿QUÉ ES EXCEL?
+             ========================================================================== -->
+        <section id="prompt1">
+            <h2>💡 Prompt 1: ¿Qué es Excel y para qué sirve?</h2>
+            
+            <div style="background-color: var(--excel-green-light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <strong>🎯 Objetivo de Aprendizaje:</strong> Conceptualizar la hoja de cálculo de Microsoft Excel y reconocer sus campos de aplicación profesional.
+            </div>
+
+            <p>Usa este prompt en la IA de tu preferencia (ChatGPT, Copilot, Claude) para aprender los fundamentos desde cero de forma totalmente adaptativa.</p>
+
+            <!-- Prompt Box -->
+            <div class="prompt-container">
+                <span class="prompt-badge">💬 Copiar Prompt para IA</span>
+                <div class="prompt-text-box" id="prompt1Text">Actúa como un docente experto en Microsoft Excel para estudiantes principiantes.
+
+Explícame desde cero qué es Microsoft Excel utilizando un lenguaje sencillo y fácil de entender.
+
+Desarrolla los siguientes temas:
+
+1. ¿Qué es una hoja de cálculo?
+2. ¿Para qué sirve Excel?
+3. Ventajas de aprender Excel actualmente.
+4. Aplicaciones de Excel en:
+   - Contabilidad
+   - Derecho
+   - Enfermería
+   - Ingeniería Ambiental
+   - Administración
+5. Ejemplos prácticos de uso en la vida diaria.
+6. Diferencias entre Excel y una calculadora.
+7. Importancia de Excel en el ámbito académico y laboral.
+
+Finaliza con:
+- Un resumen de los conceptos más importantes.
+- Cinco preguntas de repaso con sus respuestas.</div>
+                <div class="prompt-actions">
+                    <span class="copied-success" id="copied-1">¡Copiado al portapapeles! (+50 XP)</span>
+                    <button class="btn-copy" onclick="copyPrompt('prompt1Text', 'copied-1', 50)">📋 Copiar Prompt</button>
+                </div>
+            </div>
+
+            <!-- Simulación de Respuesta Esperada -->
+            <div class="result-preview">
+                <h4>🎯 Respuesta Clave de la IA (Resumen Didáctico):</h4>
+                <p>Una <strong>Hoja de Cálculo</strong> es una matriz gigante interactiva. Mientras que una calculadora tradicional olvida sus operaciones anteriores, Excel las retiene, grafica y automatiza dinámicamente.</p>
+                <ul style="margin-top: 0.5rem; font-size: 0.95rem;">
+                    <li><strong>Derecho:</strong> Cálculo automatizado de liquidaciones de deudas y cronogramas de audiencias jurídicas.</li>
+                    <li><strong>Enfermería:</strong> Registro gráfico del historial de dosis, inventario de medicamentos e indicadores vitales de pacientes.</li>
+                    <li><strong>Ing. Ambiental:</strong> Análisis masivo estadístico de gases de efecto invernadero y modelamiento hídrico.</li>
+                </ul>
+            </div>
+
+            <!-- Mini Cuestionario de Repaso solicitado por el prompt -->
+            <div class="interactive-quiz">
+                <div class="quiz-question-box">🧠 Autoevaluación 1: ¿Por qué Excel supera a la calculadora tradicional?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="answerMiniQuiz(this, false, 1)">
+                        <span>❌</span> Permite llevar registros manuales en papel.
+                    </div>
+                    <div class="quiz-option" onclick="answerMiniQuiz(this, true, 1)">
+                        <span>✔️</span> Automatiza cálculos masivos e interconecta datos dinámicamente de forma gráfica.
+                    </div>
+                    <div class="quiz-option" onclick="answerMiniQuiz(this, false, 1)">
+                        <span>❌</span> Permite editar fotos de manera instantánea y subirlas a la nube.
+                    </div>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.85rem; color: var(--text-muted);">* Obtén +30 XP si respondes correctamente.</p>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('conceptos')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('prompt2')">Siguiente Tema ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 4: PROMPT 2: INTERFAZ Y ENTORNO
+             ========================================================================== -->
+        <section id="prompt2">
+            <h2>🖥️ Prompt 2: Conociendo el Entorno de Excel</h2>
+            
+            <div style="background-color: var(--excel-green-light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <strong>🎯 Objetivo de Aprendizaje:</strong> Reconocer la ubicación espacial e interactiva de cada parte de la interfaz de usuario de Excel.
+            </div>
+
+            <!-- Prompt Box -->
+            <div class="prompt-container">
+                <span class="prompt-badge">💬 Copiar Prompt para IA</span>
+                <div class="prompt-text-box" id="prompt2Text">Actúa como instructor especializado en Microsoft Excel.
+
+Explícame detalladamente todas las partes de la interfaz de Excel para un usuario que nunca ha utilizado el programa.
+
+Describe:
+
+- Barra de acceso rápido.
+- Barra de título.
+- Cinta de opciones.
+- Filas.
+- Columnas.
+- Celdas.
+- Cuadro de nombres.
+- Barra de fórmulas.
+- Hojas de trabajo.
+- Barra de estado.
+
+Para cada elemento incluye:
+
+- Definición.
+- Función.
+- Ejemplo práctico.
+- Error común que cometen los principiantes.
+
+Finaliza con una actividad práctica de reconocimiento de la interfaz.</div>
+                <div class="prompt-actions">
+                    <span class="copied-success" id="copied-2">¡Copiado al portapapeles! (+50 XP)</span>
+                    <button class="btn-copy" onclick="copyPrompt('prompt2Text', 'copied-2', 50)">📋 Copiar Prompt</button>
+                </div>
+            </div>
+
+            <!-- Simulador Interactivo de Interfaz -->
+            <h3>🖱️ Simulador Interactivo: Explora las partes</h3>
+            <p>Haz clic sobre cada área coloreada del simulador de abajo para identificar su función exacta y evitar el error más común de un novato.</p>
+            
+            <div class="excel-simulator">
+                <!-- Barra de título -->
+                <div class="sim-top-bar element-highlight" onclick="showExplanation('Barra de Título', 'Situada en la parte superior central. Indica el nombre del archivo. Error común: No guardar a tiempo y perder el archivo por no vigilar el Autoguardado.')">
+                    <span>🖨️ 💾 ↩️ ↪️  |  Autoguardado</span>
+                    <span><strong>Libro de Estudiantes.xlsx</strong></span>
+                    <span>👤 [ _ ] [ □ ] [ X ]</span>
+                </div>
+
+                <!-- Cinta de opciones -->
+                <div class="sim-tabs-ribbon element-highlight" onclick="showExplanation('Cinta de Opciones (Ribbon)', 'Dividida en pestañas (Inicio, Insertar, Fórmulas, Datos). Error común: Ocultar accidentalmente la cinta de opciones haciendo doble clic en una pestaña.')">
+                    <div class="sim-tab active">Inicio</div>
+                    <div class="sim-tab">Insertar</div>
+                    <div class="sim-tab">Disposición</div>
+                    <div class="sim-tab">Fórmulas</div>
+                    <div class="sim-tab">Datos</div>
+                </div>
+
+                <!-- Cuadro de Nombres y Barra de Fórmulas -->
+                <div style="display: flex; background-color: var(--excel-bg-gray); border-bottom: 1px solid var(--excel-border); align-items: center;">
+                    <div class="sim-cell-address element-highlight" id="lblAddress" onclick="showExplanation('Cuadro de Nombres', 'Muestra la coordenada de la celda activa (ej. A1). Útil para saltar inmediatamente a rangos lejanos.')">A1</div>
+                    <div class="sim-formula-icon">fx</div>
+                    <div class="sim-formula-bar flex-grow-1 element-highlight" onclick="showExplanation('Barra de Fórmulas', 'Área de edición de textos o fórmulas matemáticas. Error común: Escribir texto plano pensando que es una ecuación sin iniciar con el signo de igualdad (=).')">
+                        <input type="text" class="sim-formula-input" id="formulaInputSim" value="Matrícula Universitaria" readonly>
+                    </div>
+                </div>
+
+                <!-- Cuadrícula -->
+                <div class="sim-grid-viewport">
+                    <div class="sim-grid">
+                        <div class="sim-header"></div>
+                        <div class="sim-header">A</div>
+                        <div class="sim-header">B</div>
+                        <div class="sim-header">C</div>
+                        <div class="sim-header">D</div>
+                        <div class="sim-header">E</div>
+                        <div class="sim-header">F</div>
+                        <div class="sim-header">G</div>
+                        <div class="sim-header">H</div>
+                        <div class="sim-header">I</div>
+                        <div class="sim-header">J</div>
+
+                        <!-- Fila 1 -->
+                        <div class="sim-row-num">1</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('A1', 'Matrícula Universitaria')">Matrícula Universitaria</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('B1', 'Estudiante')">Estudiante</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('C1', 'Edad')">Edad</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('D1', 'Carrera')">Carrera</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('E1', 'Promedio')">Promedio</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('F1', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('G1', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('H1', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('I1', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('J1', '')"></div>
+
+                        <!-- Fila 2 -->
+                        <div class="sim-row-num">2</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('A2', 'C001')">C001</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('B2', 'Lucía Flores')">Lucía Flores</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('C2', '20')">20</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('D2', 'Medicina')">Medicina</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('E2', '18.5')">18.5</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('F2', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('G2', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('H2', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('I2', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('J2', '')"></div>
+
+                        <!-- Fila 3 -->
+                        <div class="sim-row-num">3</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('A3', 'C002')">C002</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('B3', 'Felipe Ortiz')">Felipe Ortiz</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('C3', '21')">21</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('D3', 'Derecho')">Derecho</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('E3', '14.2')">14.2</div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('F3', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('G3', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('H3', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('I3', '')"></div>
+                        <div class="sim-cell" tabindex="0" onclick="updateActiveCell('J3', '')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Minijuego interactivo: Encuentra el Elemento de la interfaz -->
+            <div style="background-color: var(--accent-blue-light); border: 2px dashed var(--accent-blue); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 2rem;">
+                <h4 style="color: var(--accent-blue);">🎮 Minijuego de Agilidad: Caza los Componentes</h4>
+                <p>Haz clic en el botón de abajo para iniciar el rastreo. El juego te dirá qué elemento de la cuadrícula debes encontrar en el simulador superior.</p>
+                
+                <div style="display: flex; gap: 15px; align-items: center; margin: 1rem 0; flex-wrap: wrap;">
+                    <button class="btn btn-ia" onclick="startInterfaceGame()">📍 Comenzar Desafío</button>
+                    <div id="gameStatus" style="font-weight: bold; font-size: 1.1rem; color: var(--accent-blue);">Prepara tus reflejos...</div>
+                </div>
+                <div style="font-size: 0.9rem;">Puntos del juego obtenidos: <strong id="gameScoreText">0/3</strong></div>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('prompt1')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('prompt3')">Siguiente Tema ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 5: PROMPT 3: CREAR TABLA DESDE CERO
+             ========================================================================== -->
+        <section id="prompt3">
+            <h2>📝 Prompt 3: Creación de una Tabla desde Cero</h2>
+            
+            <div style="background-color: var(--excel-green-light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <strong>🎯 Objetivo de Aprendizaje:</strong> Organizar y poblar columnas coherentes y limpias en hojas de cálculo.
+            </div>
+
+            <!-- Prompt Box -->
+            <div class="prompt-container">
+                <span class="prompt-badge">💬 Copiar Prompt para IA</span>
+                <div class="prompt-text-box" id="prompt3Text">Actúa como profesor de Excel para principiantes.
+
+Enséñame paso a paso cómo crear una tabla básica en Excel desde cero.
+
+Utiliza como ejemplo un registro de estudiantes que contenga:
+
+- Código
+- Nombre
+- Carrera
+- Edad
+- Promedio
+
+Explica:
+
+1. Cómo crear los encabezados.
+2. Cómo ingresar datos correctamente.
+3. Cómo seleccionar rangos de celdas.
+4. Cómo guardar el archivo.
+5. Buenas prácticas para organizar información.
+
+Incluye una práctica guiada paso a paso y un ejercicio para que el estudiante lo realice de forma independiente.</div>
+                <div class="prompt-actions">
+                    <span class="copied-success" id="copied-3">¡Copiado al portapapeles! (+50 XP)</span>
+                    <button class="btn-copy" onclick="copyPrompt('prompt3Text', 'copied-3', 50)">📋 Copiar Prompt</button>
+                </div>
+            </div>
+
+            <!-- Simulador de Práctica: Construye tu tabla -->
+            <h3>✏️ Práctica Interactiva: Creación manual de un Registro</h3>
+            <p>Escribe datos válidos en la tabla de abajo para emular una hoja de trabajo real. Puedes agregar más registros utilizando los comandos del sistema.</p>
+
+            <div class="responsive-table-wrapper">
+                <div class="table-toolbar">
+                    <button class="btn-prev" onclick="addTableRow('practice-table')">➕ Agregar Registro</button>
+                    <button class="btn-prev" onclick="removeTableRow('practice-table')">➖ Eliminar Registro</button>
+                </div>
+                <table class="interactive-table" id="practice-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre Completo</th>
+                            <th>Carrera</th>
+                            <th>Edad</th>
+                            <th>Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" value="A101"></td>
+                            <td><input type="text" value="Carlos Mendoza"></td>
+                            <td><input type="text" value="Administración"></td>
+                            <td><input type="number" value="20"></td>
+                            <td><input type="number" value="17.2"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" value="A102"></td>
+                            <td><input type="text" value="Andrea Torres"></td>
+                            <td><input type="text" value="Ingeniería Ambiental"></td>
+                            <td><input type="number" value="22"></td>
+                            <td><input type="number" value="15.8"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('prompt2')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('prompt4')">Siguiente Tema ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 6: PROMPT 4: UTILIZANDO IA PARA GENERAR DATOS
+             ========================================================================== -->
+        <section id="prompt4">
+            <h2>🤖 Prompt 4: Usando la IA para generar conjuntos de datos</h2>
+            
+            <div style="background-color: var(--excel-green-light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <strong>🎯 Objetivo de Aprendizaje:</strong> Conectar el potencial del procesamiento lingüístico de las IAs con estructuras tabulares estándar mediante CSV o datos tabulados.
+            </div>
+
+            <!-- Prompt Box -->
+            <div class="prompt-container">
+                <span class="prompt-badge">💬 Copiar Prompt para IA</span>
+                <div class="prompt-text-box" id="prompt4Text">Actúa como generador profesional de bases de datos para prácticas académicas.
+
+Necesito una base de datos ficticia para practicar Excel.
+
+Genera una tabla con 30 estudiantes que incluya:
+
+- Código
+- Nombre completo
+- Carrera
+- Edad
+- Promedio
+
+La información debe ser realista y estar organizada en formato de tabla.
+
+Después explícame:
+
+- Cómo copiar la tabla.
+- Cómo pegarla correctamente en Excel.
+- Cómo verificar que cada dato quede en una columna diferente.
+- Qué errores debo evitar al importar datos.
+
+Finalmente indica tres ejercicios que pueda realizar utilizando esta tabla.</div>
+                <div class="prompt-actions">
+                    <span class="copied-success" id="copied-4">¡Copiado al portapapeles! (+50 XP)</span>
+                    <button class="btn-copy" onclick="copyPrompt('prompt4Text', 'copied-4', 50)">📋 Copiar Prompt</button>
+                </div>
+            </div>
+
+            <!-- Simulador de Chat con IA -->
+            <h3>🧪 Sandbox de Pruebas: Simulador de Chat de IA</h3>
+            <p>Escribe o pega el prompt en nuestro campo de mensajería para simular cómo un bot especializado genera y procesa los 30 registros automáticamente para tu descarga.</p>
+
+            <div class="ai-layout-container">
+                <div class="ai-chat-interface">
+                    <div class="ai-chat-header">
+                        <div class="ai-bot-avatar">🤖</div>
+                        <div>
+                            <strong>Asistente IA de Excel</strong>
+                            <div style="font-size: 0.75rem; opacity: 0.9;">Modelo: Generador de Datos V2</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-chat-body" id="aiChatBody">
+                        <div class="chat-message message-ai">
+                            ¡Hola! Soy tu asistente de Inteligencia Artificial para Hojas de Cálculo. 
+                            Pega o redacta tu prompt aquí abajo y te construiré un dataset profesional formateado listo para Excel.
+                        </div>
+                        <div class="typing-indicator" id="aiTyping">AI está estructurando tus filas y columnas... 🖊️</div>
+                    </div>
+
+                    <div class="ai-chat-input-area">
+                        <textarea class="ai-textarea" id="aiChatInput" placeholder="Pega el prompt copiado para generar los datos..."></textarea>
+                        <button class="btn-send-ai" onclick="submitAiPrompt()">Generar</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3>Resultado de Importación Directa</h3>
+                    <div class="responsive-table-wrapper" id="ia-table-wrapper" style="display: none; max-height: 350px;">
+                        <table class="interactive-table" id="ia-table">
+                            <thead>
+                                <tr><th>Código</th><th>Nombre</th><th>Carrera</th><th>Edad</th><th>Promedio</th></tr>
+                            </thead>
+                            <tbody id="ia-table-body">
+                                <!-- JS inyecta datos aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="ia-wait-text" style="color: var(--text-muted); text-align: center; padding: 2rem; border: 1px dashed var(--excel-border); border-radius: var(--radius-md);">Esperando datos generados por IA...</p>
+                </div>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('prompt3')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('prompt5')">Siguiente Tema ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 7: PROMPT 5: FORMATO Y PRESENTACIÓN PROFESIONAL
+             ========================================================================== -->
+        <section id="prompt5">
+            <h2>🎨 Prompt 5: Formato y Estilizado Profesional</h2>
+            
+            <div style="background-color: var(--excel-green-light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <strong>🎯 Objetivo de Aprendizaje:</strong> Aplicar jerarquías visuales adecuadas para evitar hojas de cálculo difíciles de leer.
+            </div>
+
+            <!-- Prompt Box -->
+            <div class="prompt-container">
+                <span class="prompt-badge">💬 Copiar Prompt para IA</span>
+                <div class="prompt-text-box" id="prompt5Text">Actúa como especialista en diseño de hojas de cálculo profesionales.
+
+Explícame cómo dar formato profesional a una tabla en Excel.
+
+Desarrolla paso a paso:
+
+- Aplicar negrita.
+- Cambiar tamaño de fuente.
+- Aplicar colores.
+- Agregar bordes.
+- Centrar información.
+- Ajustar ancho de columnas.
+- Ajustar altura de filas.
+- Aplicar formato numérico.
+- Crear un título profesional.
+
+Utiliza ejemplos prácticos para cada caso.
+
+Finaliza con una lista de verificación para evaluar si una hoja de cálculo tiene una presentación profesional.</div>
+                <div class="prompt-actions">
+                    <span class="copied-success" id="copied-5">¡Copiado al portapapeles! (+50 XP)</span>
+                    <button class="btn-copy" onclick="copyPrompt('prompt5Text', 'copied-5', 50)">📋 Copiar Prompt</button>
+                </div>
+            </div>
+
+            <!-- Sandbox de Formato -->
+            <h3>🧪 Laboratorio de Estilo</h3>
+            <p>Utiliza los botones de comando rápido para transformar esta tabla desordenada en un reporte corporativo de alta legibilidad.</p>
+
+            <div class="sim-quick-tools" style="background-color: #e1f2e9; border: 1px solid var(--excel-border); border-radius: var(--radius-sm); margin-top: 1rem;">
+                <button class="sim-tool-btn" onclick="toggleStyleClass('fmt-bold')"><strong>B</strong> Negrita</button>
+                <button class="sim-tool-btn" onclick="toggleStyleClass('fmt-center')">↔️ Centrado</button>
+                <button class="sim-tool-btn" onclick="toggleStyleClass('fmt-bg-yellow')">🎨 Fondo Célula</button>
+                <button class="sim-tool-btn" onclick="toggleStyleClass('fmt-border')">🔳 Bordes Fuertes</button>
+                <button class="sim-tool-btn" style="color: var(--danger);" onclick="resetStyles()">❌ Limpiar Todo</button>
+            </div>
+
+            <div class="responsive-table-wrapper">
+                <table class="interactive-table" id="stylable-table">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Proyecto IA</th>
+                            <th>Calificación Final</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Alejandro Ruiz</td>
+                            <td>Chatbot Legal</td>
+                            <td>19.00</td>
+                        </tr>
+                        <tr>
+                            <td>María Solano</td>
+                            <td>Asistente Clínico</td>
+                            <td>18.50</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Promedio General</strong></td>
+                            <td><strong>-</strong></td>
+                            <td><strong>18.75</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('prompt4')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('proyecto')">Hacia el Proyecto Final ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 8: PROYECTO FINAL INTEGRADO
+             ========================================================================== -->
+        <section id="proyecto">
+            <h2>🛠️ Proyecto de Certificación: Registro de Calificaciones Estudiantiles</h2>
+            <p>Es hora de unir todas las competencias. En este proyecto final, debes simular la creación, limpieza y estilizado de una tabla académica.</p>
+            
+            <div style="background-color: var(--excel-bg-gray); padding: 1.5rem; border-radius: var(--radius-md); margin: 1.5rem 0; border-left: 5px solid var(--gold);">
+                <strong>📋 Consignas Obligatorias para Aprobar:</strong>
+                <ol style="margin-top: 0.5rem; font-size: 0.95rem; padding-left: 1.25rem;">
+                    <li>Debes ingresar al menos **4 filas de datos** (actualmente solo hay 2).</li>
+                    <li>Debes aplicar **Negrita** para resaltar las cabeceras.</li>
+                    <li>Debes aplicar **Centrado** para ordenar los números de promedio y edades.</li>
+                    <li>Todos los campos deben completarse correctamente sin dejar celdas en blanco.</li>
+                </ol>
+            </div>
+
+            <div class="responsive-table-wrapper">
+                <div class="table-toolbar" style="background-color: #333; color: white;">
+                    <button class="btn-prev" style="color: #333;" onclick="addTableRow('project-table')">➕ Registrar Fila</button>
+                    <button class="btn-prev" style="color: #333;" onclick="toggleProjectStyle('fmt-bold')"><b>B</b> Negrita</button>
+                    <button class="btn-prev" style="color: #333;" onclick="toggleProjectStyle('fmt-center')">↔️ Centrar Campos</button>
+                </div>
+
+                <table class="interactive-table" id="project-table">
+                    <thead>
+                        <tr>
+                            <th>ID Único</th>
+                            <th>Nombre del Estudiante</th>
+                            <th>Carrera Universitaria</th>
+                            <th>Edad</th>
+                            <th>Calificación Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" value="001"></td>
+                            <td><input type="text" value="Carlos Vega"></td>
+                            <td><input type="text" value="Derecho"></td>
+                            <td><input type="number" value="22"></td>
+                            <td><input type="number" value="18"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" value="002"></td>
+                            <td><input type="text" value="Elena Martínez"></td>
+                            <td><input type="text" value="Ing. Ambiental"></td>
+                            <td><input type="number" value="20"></td>
+                            <td><input type="number" value="16"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;" onclick="evaluateProject()">📊 Evaluar Proyecto Final</button>
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('prompt5')">Anterior</button>
+                <button class="btn-nav btn-next" onclick="switchTab('examen')">Tomar Evaluación Final ➡️</button>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 9: EVALUACIÓN AUTOMÁTICA (10 PREGUNTAS)
+             ========================================================================== -->
+        <section id="examen">
+            <h2>🎓 Examen de Validación Teórico-Práctica</h2>
+            <p>Demuestra lo aprendido en esta sesión. Necesitas al menos **7 de 10 respuestas correctas** para certificar tus competencias.</p>
+
+            <!-- Barra de progreso del examen -->
+            <div class="exam-progress" id="examProgressTracker">
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+                <div class="exam-dot"></div>
+            </div>
+
+            <div id="examContainer" style="background-color: var(--white); border: 1px solid var(--excel-border); padding: 1.5rem; border-radius: var(--radius-md);">
+                <!-- Las preguntas se cargarán dinámicamente con JavaScript -->
+            </div>
+
+            <div class="section-footer">
+                <button class="btn-nav btn-prev" onclick="switchTab('proyecto')">Anterior</button>
+                <div></div>
+            </div>
+        </section>
+
+        <!-- ==========================================================================
+             SECCIÓN 10: RESUMEN DE LA CLASE Y CERTIFICADO
+             ========================================================================== -->
+        <section id="cierre">
+            <h2>🏆 ¡Felicidades! Has culminado tu clase teórica-práctica</h2>
+            <p>Durante esta hora y media has aprendido el manejo esencial de Excel potenciado con Inteligencia Artificial. Eres parte de la nueva generación de estudiantes que aplican el prompting de manera estratégica para su vida profesional.</p>
+
+            <div class="grid-cards" style="margin: 2rem 0;">
+                <div class="card" style="border-top-color: var(--accent-blue);">
+                    <span class="emoji">🎓</span>
+                    <h4>Conceptos Clave</h4>
+                    <p>Dominaste las diferencias entre datos estáticos y dinámicos.</p>
+                </div>
+                <div class="card" style="border-top-color: var(--gold);">
+                    <span class="emoji">⚡</span>
+                    <h4>Prompting Directo</h4>
+                    <p>Sabes formular instrucciones para bases de datos ficticias complejas.</p>
+                </div>
+                <div class="card" style="border-top-color: var(--excel-green-dark);">
+                    <span class="emoji">🏆</span>
+                    <h4>Diseño Profesional</h4>
+                    <p>Sabes usar la cinta de opciones para jerarquizar datos.</p>
+                </div>
+            </div>
+
+            <!-- Botón de Certificado bloqueado hasta completar requisitos -->
+            <div style="text-align: center; margin: 3rem 0;" id="certificateBoxLocked">
+                <p style="color: var(--danger); font-weight: bold; font-size: 1.1rem;">⚠️ Certificado Bloqueado</p>
+                <p>Debes aprobar el examen de 10 preguntas y el proyecto para descargar este título simbólico.</p>
+                <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="switchTab('examen')">Ir al Examen 📋</button>
+            </div>
+
+            <!-- Certificado Premium Desbloqueado -->
+            <div id="certificateBoxUnlocked" style="display: none;">
+                <div class="certificate-container">
+                    <div class="cert-seal">EXCEL V1</div>
+                    <div class="cert-header">CERTIFICADO DE LOGRO Y COMPETENCIAS</div>
+                    <div class="cert-title">Especialista en Excel e Inteligencia Artificial</div>
+                    <p class="cert-award-to">Se otorga el presente reconocimiento oficial a:</p>
+                    <div class="cert-student-name" id="certStudentName">Tu Nombre Completo</div>
+                    <p class="cert-desc">
+                        Por haber aprobado con éxito el curso intensivo autoguiado de 1.5 horas: 
+                        <strong>"Clase 1: Introducción a Excel e Inteligencia Artificial"</strong>, 
+                        demostrando habilidades en manipulación interactiva de datos, prompt engineering avanzado aplicado al software y diseño estructurado bajo estándares de visualización profesional.
+                    </p>
+                    <div class="cert-signatures">
+                        <div class="signature-block">
+                            <div class="sig-line">Director de Educación Digital</div>
+                        </div>
+                        <div class="signature-block">
+                            <div class="sig-line">Instructor Mentor IA</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar en PDF</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Ventana Modal de Explicaciones e Instrucciones -->
+    <div class="modal-overlay" id="infoModalOverlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <h3 id="modalTitle" style="color: var(--excel-green-primary); margin-bottom: 1rem;">Componente de Interfaz</h3>
+            <p id="modalBody" style="font-size: 1rem; color: var(--text-dark);"></p>
+        </div>
+    </div>
+
+    <!-- Script de lógica -->
+    <script>
+        // ==========================================================================
+        // 1. ESTADO GLOBAL DE LA PLATAFORMA (Gamificación y Respuestas)
+        // ==========================================================================
+        let appState = {
+            studentName: "Estudiante Universitario",
+            puntosXp: 0,
+            sectionsUnlocked: {
+                bienvenida: true,
+                conceptos: false,
+                prompt1: false,
+                prompt2: false,
+                prompt3: false,
+                prompt4: false,
+                prompt5: false,
+                proyecto: false,
+                examen: false,
+                cierre: false
+            },
+            copiedPrompts: {
+                prompt1Text: false, prompt2Text: false, prompt3Text: false, prompt4Text: false, prompt5Text: false
+            },
+            miniQuizCorrect: false,
+            projectApproved: false,
+            examApproved: false,
+            examAnswers: [],
+            currentExamIndex: 0
+        };
+
+        // Banco de preguntas de examen (10 preguntas solicitadas)
+        const examQuestions = [
+            {
+                q: "1. ¿Qué representa la intersección exacta entre una columna marcada con letras y una fila marcada con números?",
+                o: ["Un libro", "Una celda", "Un rango", "Una cinta"],
+                correct: 1
+            },
+            {
+                q: "2. ¿Cómo se representan las Columnas en Microsoft Excel?",
+                o: ["Con números (1, 2, 3...)", "Con colores", "Con letras (A, B, C...)", "Con símbolos"],
+                correct: 2
+            },
+            {
+                q: "3. ¿Por qué es vital usar Inteligencia Artificial (prompts) en la gestión de Excel actualmente?",
+                o: ["Para reemplazar completamente la necesidad de aprender Excel", "Para automatizar la generación de datos complejos, fórmulas y análisis estructurados en segundos", "Para diseñar juegos dentro de la hoja", "No tiene utilidad real"],
+                correct: 1
+            },
+            {
+                q: "4. ¿Cuál es la principal diferencia funcional entre una Calculadora tradicional y Excel?",
+                o: ["La calculadora es digital y Excel no", "Excel almacena sistemas de datos interconectados dinámicamente; si alteras una variable, todo se recalcula solo", "La calculadora permite realizar gráficos dinámicos", "Excel no puede resolver ecuaciones complejas"],
+                correct: 1
+            },
+            {
+                q: "5. ¿Qué componente de la interfaz de Excel te permite ingresar o revisar las ecuaciones matemáticas aplicadas?",
+                o: ["La barra de título", "La barra de estado", "La barra de fórmulas (fx)", "El cuadro de nombres"],
+                correct: 2
+            },
+            {
+                q: "6. Para indicarle a Excel que vas a realizar una operación matemática o fórmula, ¿qué símbolo debes escribir obligatoriamente primero?",
+                o: ["El signo de interrogación (?)", "El signo de porcentaje (%)", "El signo de igualdad (=)", "El signo de suma (+ / -)"],
+                correct: 2
+            },
+            {
+                q: "7. ¿Qué es un 'Prompt' en el contexto de la Inteligencia Artificial?",
+                o: ["Un código de programación en Python", "Una instrucción clara, precisa y contextualizada enviada a la IA para obtener un resultado óptimo", "Un atajo de teclado en Excel", "Una celda formateada con color"],
+                correct: 1
+            },
+            {
+                q: "8. Al importar datos en formato plano de la IA a Excel, ¿cuál es la mejor práctica recomendada?",
+                o: ["Escribirlos a mano uno por uno", "Pegar con coincidencia de destino o usar el asistente de importación para separar los campos por delimitadores", "Convertir la tabla a una imagen antes", "Pegar como hipervínculo externo"],
+                correct: 1
+            },
+            {
+                q: "9. ¿Qué regla de diseño visual garantiza que una hoja de cálculo tenga formato profesional?",
+                o: ["Pintar cada celda de un color diferente sin jerarquías", "Utilizar negritas para diferenciar cabeceras y centrar números para legibilidad rápida", "Escribir todo en minúsculas sin bordes", "Ocultar la barra de fórmulas permanentemente"],
+                correct: 1
+            },
+            {
+                q: "10. ¿Cuál es el error novato más común al usar la barra de fórmulas?",
+                o: ["No guardar el libro en formato xlsx", "Escribir texto plano esperando un cálculo sin comenzar la expresión con '='", "Hacer doble clic en la barra de títulos", "Usar el ratón para navegar"],
+                correct: 1
+            }
+        ];
+
+        // Inicializar interfaz
+        window.onload = function() {
+            updateProgressBar();
+            renderQuestion();
+        };
+
+        // Actualizar nombre ingresado por el usuario en tiempo real
+        function updateName() {
+            const inputVal = document.getElementById('studentName').value;
+            appState.studentName = inputVal.trim() !== "" ? inputVal.trim() : "Estudiante Universitario";
+            document.getElementById('certStudentName').innerText = appState.studentName;
+        }
+
+        // ==========================================================================
+        // 2. NAVEGACIÓN SPA E INTERACCIÓN GENERAL
+        // ==========================================================================
+        function switchTab(sectionId, e) {
+            if(e) e.preventDefault();
+            
+            // Ocultar todas las secciones
+            document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+            // Remover estado activo de navegación
+            document.querySelectorAll('.nav-menu li a').forEach(link => link.classList.remove('active'));
+
+            // Mostrar sección activa
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.add('active');
+            }
+
+            // Marcar link activo en barra lateral
+            const activeLink = document.getElementById(`nav-${sectionId}`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // Registrar desbloqueo de sección
+            appState.sectionsUnlocked[sectionId] = true;
+            updateProgressBar();
+            
+            // Cerrar menú mobile al cambiar sección
+            document.getElementById('sidebar').classList.remove('active');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Actualizar barras de progreso y XP
+        function updateProgressBar() {
+            let sectionsArray = Object.keys(appState.sectionsUnlocked);
+            let unlockedCount = sectionsArray.filter(key => appState.sectionsUnlocked[key]).length;
+            let percentage = Math.round((unlockedCount / sectionsArray.length) * 100);
+
+            // Actualizar visualizaciones
+            document.getElementById('txtProgreso').innerText = `${percentage}%`;
+            document.getElementById('barProgreso').style.width = `${percentage}%`;
+            document.getElementById('topProgressFill').style.width = `${percentage}%`;
+            document.getElementById('totalXp').innerText = appState.puntosXp;
+
+            // Actualizar nodos visuales de la bienvenida
+            if (percentage > 10) document.getElementById('node-2').classList.add('completed');
+            if (percentage > 30) document.getElementById('node-3').classList.add('completed');
+            if (percentage > 50) document.getElementById('node-4').classList.add('completed');
+            if (percentage > 70) document.getElementById('node-5').classList.add('completed');
+            if (percentage > 90) document.getElementById('node-6').classList.add('completed');
+        }
+
+        function addXp(amount) {
+            appState.puntosXp += amount;
+            updateProgressBar();
+        }
+
+        // Modales
+        function showExplanation(title, body) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = body;
+            document.getElementById('infoModalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('infoModalOverlay').classList.remove('open');
+        }
+
+        // ==========================================================================
+        // 3. PORTAPAPELES (Clipboard Hack for Frames)
+        // ==========================================================================
+        function copyPrompt(elementId, badgeId, xpAward) {
+            const textBox = document.getElementById(elementId);
+            const range = document.createRange();
+            range.selectNode(textBox);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+
+            try {
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                
+                // Mostrar éxito visual
+                const badge = document.getElementById(badgeId);
+                badge.style.display = "inline";
+                setTimeout(() => { badge.style.display = "none"; }, 4000);
+
+                // Evitar cobro doble de XP por copiar
+                if (!appState.copiedPrompts[elementId]) {
+                    addXp(xpAward);
+                    appState.copiedPrompts[elementId] = true;
+                }
+            } catch (err) {
+                console.log('Falla al copiar en sandbox');
+            }
+        }
+
+        // ==========================================================================
+        // 4. JUEGOS Y MINI-QUIZZES
+        // ==========================================================================
+        function answerMiniQuiz(element, isCorrect, quizNum) {
+            if (appState.miniQuizCorrect) return; // Ya respondido
+
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.style.pointerEvents = 'none';
+            });
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                addXp(30);
+                appState.miniQuizCorrect = true;
+                showExplanation("¡Felicidades!", "Has respondido correctamente la autoevaluación académica. Sumas +30 XP para tu barra de progreso.");
+            } else {
+                element.classList.add('incorrect');
+                setTimeout(() => {
+                    options.forEach(opt => opt.style.pointerEvents = 'auto');
+                }, 1000);
+                showExplanation("Intenta nuevamente", "Esa no es la respuesta idónea. Piensa en el poder de automatización de Excel sobre un cálculo de calculadora convencional.");
+            }
+        }
+
+        // Lógica del juego "Encuentra el elemento de la Interfaz"
+        let isInterfaceGameActive = false;
+        let interfaceGameScore = 0;
+        let interfaceGameStep = 0;
+        const interfaceTargets = [
+            { name: "La Cinta de Opciones (Ribbon)", hint: "Donde están las pestañas como Inicio, Insertar, Fórmulas." },
+            { name: "La Barra de Fórmulas (fx)", hint: "Área donde editamos las ecuaciones de las celdas." },
+            { name: "La Barra de Título", hint: "La parte superior donde ves el nombre del archivo y autoguardado." }
+        ];
+
+        function startInterfaceGame() {
+            isInterfaceGameActive = true;
+            interfaceGameScore = 0;
+            interfaceGameStep = 0;
+            document.getElementById('gameScoreText').innerText = "0/3";
+            playInterfaceGameStep();
+        }
+
+        function playInterfaceGameStep() {
+            if (interfaceGameStep < interfaceTargets.length) {
+                document.getElementById('gameStatus').innerHTML = `🔎 Caza: <span style="text-decoration: underline;">${interfaceTargets[interfaceGameStep].name}</span><br><small style="color:var(--text-muted);font-weight:normal;">Pista: ${interfaceTargets[interfaceGameStep].hint}</small>`;
+            } else {
+                document.getElementById('gameStatus').innerText = "🎉 ¡Felicidades! Completaste el reconocimiento visual de Excel.";
+                addXp(100);
+                showExplanation("¡Navegador Experto!", "Has dominado el reconocimiento de la interfaz de Microsoft Excel. Ganaste +100 XP.");
+                isInterfaceGameActive = false;
+            }
+        }
+
+        function updateActiveCell(coords, value) {
+            document.getElementById('lblAddress').innerText = coords;
+            document.getElementById('formulaInputSim').value = value;
+
+            // Verificar si el juego de interfaz está activo
+            if (isInterfaceGameActive && interfaceGameStep === 1 && coords) {
+                // El usuario hizo clic en la grilla y la barra de fórmula se editó
+                interfaceGameScore++;
+                interfaceGameStep++;
+                document.getElementById('gameScoreText').innerText = `${interfaceGameScore}/3`;
+                playInterfaceGameStep();
+            }
+        }
+
+        // ==========================================================================
+        // 5. SIMULADOR DE CHAT CON IA (Prompt 4)
+        // ==========================================================================
+        function submitAiPrompt() {
+            const inputVal = document.getElementById('aiChatInput').value;
+            if (inputVal.trim() === "") {
+                alert("Por favor, pega el prompt antes de enviarlo.");
+                return;
+            }
+
+            const chatBody = document.getElementById('aiChatBody');
+            const typing = document.getElementById('aiTyping');
+
+            // Añadir mensaje del estudiante
+            chatBody.innerHTML += `<div class="chat-message message-user">${inputVal}</div>`;
+            chatBody.scrollTop = chatBody.scrollHeight;
+            document.getElementById('aiChatInput').value = "";
+
+            // Mostrar indicador de carga
+            typing.style.display = "block";
+            chatBody.appendChild(typing);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            setTimeout(() => {
+                typing.style.display = "none";
+                
+                // Respuesta Simulada de la IA con la Base de datos
+                const aiResponse = `¡Entendido! Como especialista en base de datos, he generado tu tabla de prueba académica con 30 registros en formato optimizado para copiar y pegar directo en Excel.
+
+<strong>Instrucciones para importar:</strong> Copia el bloque de abajo, abre una hoja en Excel, haz clic derecho en la celda A1 y selecciona "Pegar Texto Plano".
+
+<code>
+Código,Nombre Completo,Carrera,Edad,Promedio
+U2024001,Juan Carlos Pérez,Administración,20,18.5
+U2024002,Sofía Elena Castro,Derecho,22,19.0
+U2024003,Andrés Miguel Díaz,Ing. Ambiental,21,14.5
+U2024004,Camila Lucía Rojas,Enfermería,19,16.2
+U2024005,Marcos Antonio Silva,Administración,23,17.8
+U2024006,Daniela Paz Flores,Derecho,20,15.1
+U2024007,Gabriel Omar Torres,Ing. Ambiental,22,18.0
+U2024008,María Isabel Gómez,Enfermería,21,13.9
+</code>
+
+¡Hecho! Sumas +50 XP por usar con éxito nuestro Sandbox de IA.`;
+
+                chatBody.innerHTML += `<div class="chat-message message-ai">${aiResponse}</div>`;
+                chatBody.scrollTop = chatBody.scrollHeight;
+                addXp(50);
+
+                // Inyectar los datos en la tabla simulada
+                const data = [
+                    ["U2024001", "Juan Carlos Pérez", "Administración", "20", "18.5"],
+                    ["U2024002", "Sofía Elena Castro", "Derecho", "22", "19.0"],
+                    ["U2024003", "Andrés Miguel Díaz", "Ing. Ambiental", "21", "14.5"],
+                    ["U2024004", "Camila Lucía Rojas", "Enfermería", "19", "16.2"],
+                    ["U2024005", "Marcos Antonio Silva", "Administración", "23", "17.8"]
+                ];
+
+                const tbody = document.getElementById('ia-table-body');
+                tbody.innerHTML = '';
+                data.forEach(row => {
+                    let tr = `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`;
+                    tbody.innerHTML += tr;
+                });
+
+                document.getElementById('ia-wait-text').style.display = 'none';
+                document.getElementById('ia-table-wrapper').style.display = 'block';
+
+            }, 2500);
+        }
+
+        // ==========================================================================
+        // 6. LABORATORIOS DE ESTILOS (Sandbox Estilos)
+        // ==========================================================================
+        function toggleStyleClass(className) {
+            const table = document.getElementById('stylable-table');
+            table.classList.toggle(className);
+        }
+
+        function resetStyles() {
+            const table = document.getElementById('stylable-table');
+            table.className = "interactive-table";
+        }
+
+        // ==========================================================================
+        // 7. PROYECTO FINAL INTEGRADO
+        // ==========================================================================
+        function addTableRow(tableId) {
+            const tbody = document.querySelector(`#${tableId} tbody`);
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            
+            newRow.innerHTML = `
+                <td><input type="text" value="00${rowCount}"></td>
+                <td><input type="text" placeholder="Ingresa Nombre"></td>
+                <td><input type="text" placeholder="Ingresa Carrera"></td>
+                <td><input type="number" placeholder="Edad"></td>
+                <td><input type="number" placeholder="Promedio"></td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeTableRow(tableId) {
+            const tbody = document.querySelector(`#${tableId} tbody`);
+            if (tbody.children.length > 2) {
+                tbody.removeChild(tbody.lastChild);
+            }
+        }
+
+        function toggleProjectStyle(className) {
+            const table = document.getElementById('project-table');
+            table.classList.toggle(className);
+        }
+
+        function evaluateProject() {
+            const table = document.getElementById('project-table');
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+
+            // Verificar número mínimo de registros (Requisito: 4 o más filas)
+            if (rows.length < 4) {
+                showExplanation("Proyecto Rechazado ❌", "Requisito fallido: Tu tabla académica debe poseer al menos 4 filas completas para calificar como base de datos de análisis.");
+                return;
+            }
+
+            // Verificar campos en blanco
+            let hasBlankFields = false;
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach(input => {
+                    if (input.value.trim() === "") hasBlankFields = true;
+                });
+            });
+
+            if (hasBlankFields) {
+                showExplanation("Proyecto Rechazado ❌", "Requisito fallido: No puedes dejar celdas en blanco en tu registro universitario. Rellena los datos ficticios requeridos.");
+                return;
+            }
+
+            // Verificar formato profesional aplicado
+            const hasBold = table.classList.contains('fmt-bold');
+            const hasCenter = table.classList.contains('fmt-center');
+
+            if (!hasBold || !hasCenter) {
+                showExplanation("Proyecto Rechazado ❌", "Requisito fallido: Es obligatorio formatear la tabla aplicando estilo 'Negrita' a las cabeceras y 'Centrado' a los campos numéricos.");
+                return;
+            }
+
+            // Si todo pasa con éxito
+            appState.projectApproved = true;
+            addXp(150);
+            showExplanation("¡Proyecto Aprobado! ⭐⭐⭐⭐⭐", "Excelente trabajo. Tus registros son realistas, no hay celdas vacías y la visualización jerárquica cumple con los estándares profesionales. Sumas +150 XP.");
+            checkCertificationStatus();
+        }
+
+        // ==========================================================================
+        // 8. EXAMEN FINAL (10 PREGUNTAS)
+        // ==========================================================================
+        function renderQuestion() {
+            const container = document.getElementById('examContainer');
+            const qData = examQuestions[appState.currentExamIndex];
+
+            // Renderizar la barra de tracker activa
+            const dots = document.querySelectorAll('#examProgressTracker .exam-dot');
+            dots.forEach((dot, idx) => {
+                dot.className = "exam-dot";
+                if (idx === appState.currentExamIndex) dot.classList.add('active');
+                if (appState.examAnswers[idx] === true) dot.classList.add('correct');
+                if (appState.examAnswers[idx] === false) dot.classList.add('wrong');
+            });
+
+            let optionsHtml = qData.o.map((option, idx) => `
+                <div class="quiz-option" onclick="selectExamOption(${idx})">
+                    <span>⚪</span> ${option}
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Pregunta ${appState.currentExamIndex + 1} de 10</h4>
+                <div class="quiz-question-box" style="font-size: 1.15rem; line-height: 1.4; margin-bottom: 1.5rem;">${qData.q}</div>
+                <div class="quiz-options">${optionsHtml}</div>
+            `;
+        }
+
+        function selectExamOption(selectedIndex) {
+            const qData = examQuestions[appState.currentExamIndex];
+            const isCorrect = (selectedIndex === qData.correct);
+            
+            // Guardar respuesta del examen
+            appState.examAnswers[appState.currentExamIndex] = isCorrect;
+
+            // Avanzar pregunta
+            if (appState.currentExamIndex < examQuestions.length - 1) {
+                appState.currentExamIndex++;
+                renderQuestion();
+            } else {
+                // Finalizó el examen entero
+                evaluateExamResult();
+            }
+        }
+
+        function evaluateExamResult() {
+            const totalCorrect = appState.examAnswers.filter(ans => ans === true).length;
+            const container = document.getElementById('examContainer');
+
+            if (totalCorrect >= 7) {
+                appState.examApproved = true;
+                addXp(200);
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <span style="font-size: 4rem;">🎉</span>
+                        <h3 style="color: var(--excel-green-dark); margin-top: 1rem;">¡Examen Aprobado con Éxito!</h3>
+                        <p style="font-size: 1.1rem; margin: 1rem 0;">Puntaje: <strong>${totalCorrect} de 10 respuestas correctas</strong>.</p>
+                        <p>Has validado tu conocimiento teórico sobre hojas de cálculo e importación inteligente de datos. Sumas +200 XP.</p>
+                        <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="switchTab('cierre')">Ver Título de Certificación 📜</button>
+                    </div>
+                `;
+                checkCertificationStatus();
+            } else {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <span style="font-size: 4rem;">❌</span>
+                        <h3 style="color: var(--danger); margin-top: 1rem;">No se alcanzó el puntaje mínimo</h3>
+                        <p style="font-size: 1.1rem; margin: 1rem 0;">Obtuviste <strong>${totalCorrect} de 10</strong> correctas (Se requiere mínimo 7 de 10).</p>
+                        <p>No te preocupes. Vuelve a repasar los contenidos teóricos y las simulaciones de la barra lateral antes de volver a intentarlo.</p>
+                        <button class="btn btn-secondary" style="margin-top: 1.5rem;" onclick="resetExam()">Reiniciar Evaluación 📋</button>
+                    </div>
+                `;
+            }
+        }
+
+        function resetExam() {
+            appState.currentExamIndex = 0;
+            appState.examAnswers = [];
+            renderQuestion();
+        }
+
+        // ==========================================================================
+        // 9. CERTIFICACIÓN EN TIEMPO REAL
+        // ==========================================================================
+        function checkCertificationStatus() {
+            if (appState.projectApproved && appState.examApproved) {
+                document.getElementById('certificateBoxLocked').style.display = "none";
+                document.getElementById('certificateBoxUnlocked').style.display = "block";
+                document.getElementById('certStudentName').innerText = appState.studentName;
+            }
+        }
+    </script>
+</body>
+</html>
